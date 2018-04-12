@@ -1,4 +1,6 @@
-★MacOSなどではCUDAに対応したGPUが殆どないので，OpenCLを使用しないとGPUが使えないという問題がある．
+★MacOSなどではCUDAに対応したGPUが殆どないので，OpenCLを使用しないとGPUが使えないという問題がある．  
+↓  
+OpenCLを用いた実装に移行するか？
 
 # CUDA対応化の実装
 VS projectをCUDAに対応させる（一応済み）
