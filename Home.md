@@ -1,3 +1,3 @@
 Welcome to the dev_memo wiki!
 
-[AboutMe](wiki/test1)
+[test1](wiki/test1)
