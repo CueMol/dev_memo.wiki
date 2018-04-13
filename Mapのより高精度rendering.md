@@ -12,3 +12,11 @@ DensityMap objectが、HKLListデータを持っているので（持ってな�
 1. HKLListを得る（ない場合はinv FFT計算）
 1. フィルターをかけてFFT計算→B-spline coeffに
 1. ある点(fx,fy,fz)が与えられた時に、その点のdensity値を返す関数を実装
+
+# Contour linesの表示法
+まずは、Marching planesの実装で、crossing point計算を線形補間を使わないようにして見る。
+
+getCrossVal(d0, d1, isoval)が現在の実装。（単に比例点を返している）
+
+v0 (rho(v0)=d0となる点)、v1 (rho(v1)=d1となる点)を結ぶ線上で、rho(x)=isovalとなるような点xを求める。（d0<isoval<d1の条件下でも解は複数ありうるが、v0/v1いずれかに近い方の解を求めれば良い（複数回crossする場合は当面無視）
+
