@@ -14,6 +14,10 @@ DensityMap objectが、HKLListデータを持っているので（持ってな�
 1. ある点(fx,fy,fz)が与えられた時に、その点のdensity値を返す関数を実装
 
 # Contour linesの表示法
+MapMeshRendererに実装する。
+実装が面倒なので、DisplayList(or file)に対してrenderingする場合の実装のみ行う。
+
+## 第１ステップ
 まずは、Marching planesの実装で、crossing point計算を線形補間を使わないようにして見る。
 
 getCrossVal(d0, d1, isoval)が現在の実装。（単に比例点を返している）
@@ -22,9 +26,14 @@ v0 (rho(v0)=d0となる点)、v1 (rho(v1)=d1となる点)を結ぶ線上で、rh
 
 求根法は、二分法でもよいが、rho(x)は微分（drho(x)/dx)が計算できるので、Newton法を使えば良い。
 
+## 第２ステップ
 次のステップとしては、線分の分割と分割点xの最適化(rho(x)=isolevを満たすようにする)を行う実装。
 線分の端点v1, v2がrho(v1)=rho(v2)=isolevを満たしているならば、（上記１の実装で満たされるはず）
 中間点v (=t v1 + (1-t) v2; 0<t<=1)に於いては、もちろんrho(v)!=isolevではあるけども、rho(v)〜isolevであるだろう（多分）。
 
-vを動かしてrho(v)=isolevを満たすようにしたいが、今回はvはどちらの方向に動かしてもOK(ただし、|v0-v|~|v1-v|は満たしたい)
+vを動かしてrho(v)=isolevを満たすようにしたいが、今回はvはどちらの方向に動かしてもOK
+
+ただし、|v0-v|~|v1-v|は満たしたい→v0/v1の二等分面上をサーチすれば良いのでは？
+
+
 
