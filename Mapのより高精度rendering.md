@@ -9,3 +9,6 @@ Mapのデータは基本的にvoxelで表された離散データであるため
 
 DensityMap objectが、HKLListデータを持っているので（持ってない場合はFFTで計算させる）、そこからspline coeffを計算。
 
+1. HKLListを得る（ない場合はinv FFT計算）
+1. フィルターをかけてFFT計算→B-spline coeffに
+1. ある点(fx,fy,fz)が与えられた時に、その点のdensity値を返す関数を実装
