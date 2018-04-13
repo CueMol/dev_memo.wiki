@@ -12,6 +12,7 @@ DensityMap objectが、HKLListデータを持っているので（持ってな�
 1. HKLListを得る（ない場合はinv FFT計算）
 1. フィルターをかけてFFT計算→B-spline coeffに
 1. ある点(fx,fy,fz)が与えられた時に、その点のdensity値を返す関数を実装
+1. 同じcoeffを用いて、ある点(fx,fy,fz)が与えられた時に、その点のgradient (vector)を返す関数を実装
 
 # Contour linesの表示法
 MapMeshRendererに実装する。
@@ -40,6 +41,7 @@ vを動かしてrho(v)=isolevを満たすようにしたいが、今回はvは�
 
 与えられたcriteriaを満たすまで線分を分割して終了。分割数が細かくなればなるほど、rho(v)-isolevの初期誤差は小さくなるので、解の収束は速くなるはず。
 
+線分方向の単位ベクトルと、ある点でのgradient vectorから、微分値を求める←chain ruleにより、線の関数とrho(v)の合成微分を計算する。
 
 
 
