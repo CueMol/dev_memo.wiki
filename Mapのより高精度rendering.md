@@ -52,5 +52,17 @@ vを動かしてrho(v)=isolevを満たすようにしたいが、今回はvは�
 
 線分方向の単位ベクトルと、ある点でのgradient vectorから、微分値を求める←chain ruleにより、線の関数とrho(v)の合成微分を計算する。
 
+# Surface meshの表示方法
+Implicit functionの表示方法として研究されている方法は、多数あり、大体以下のようなカテゴリーに分けられる模様。
+1. * Marching cubesなどで荒く作ったmeshを精密化するもの
+1. * 表面を覆うように辿って順繰りにmeshを作っていくもの
+1. * その他（未調査）
+
+まずは、1.の方法から実装を検討する。
+## 実装その1
+
+MapIpolSurf1Rendererとして実装。
+
+その前に、Marching cubesを実直に実装すると、vertexのduplicateが大量に生じて閉じたmeshにならないので、（メモリを無駄遣いしてでもよいから）vertex/edgeの縮退がない形でmeshを生成するようにした。後々のmesh操作のやりやすさを考えて、CGAL::Surface_meshを使いそれにstoreするようにした。（スピードはまあまあ高速の模様。）
 
 
