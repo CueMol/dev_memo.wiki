@@ -53,16 +53,42 @@ vを動かしてrho(v)=isolevを満たすようにしたいが、今回はvは�
 線分方向の単位ベクトルと、ある点でのgradient vectorから、微分値を求める←chain ruleにより、線の関数とrho(v)の合成微分を計算する。
 
 # Surface meshの表示方法
+A Survey on Implicit Surface Polygonization (B. R. de ARAUJO, et al, 2015)にかなり細かく網羅されているようだったので、それを参考に調べることに。
 Implicit functionの表示方法として研究されている方法は、多数あり、大体以下のようなカテゴリーに分けられる模様。
-1. * Marching cubesなどで荒く作ったmeshを精密化するもの
-1. * 表面を覆うように辿って順繰りにmeshを作っていくもの
-1. * その他（未調査）
+1. Marching cubesなどで荒く作ったmeshを精密化するもの
+1. 表面を覆うように辿って順繰りにmeshを作っていくもの
+1. その他（要調査）
 
 まずは、1.の方法から実装を検討する。
 ## 実装その1
 
 MapIpolSurf1Rendererとして実装。
 
-その前に、Marching cubesを実直に実装すると、vertexのduplicateが大量に生じて閉じたmeshにならないので、（メモリを無駄遣いしてでもよいから）vertex/edgeの縮退がない形でmeshを生成するようにした。後々のmesh操作のやりやすさを考えて、CGAL::Surface_meshを使いそれにstoreするようにした。（スピードはまあまあ高速の模様。）
+### 等間隔(isotropic) mesh
+その前に、Marching cubesを実直に実装すると、vertexのduplicateが大量に生じて閉じたmeshにならないので、（メモリを無駄遣いしてでもよいから）vertex/edgeの縮退がない形でmeshを生成するようにした。
 
+後々のmesh操作のやりやすさを考えて、CGAL::Surface_meshを使いそれにstoreするようにした。（スピードはまあまあ高速の模様。）
+
+Meshのrefineとしては、まずはParticle systemを使うのが簡単そう（手元にあるコードも使えるように見えたので）だったのでそこから試し。Persson [2005]が良さそうに書いてあったので、まずはその実装を検討した。
+
+しかし、実際論文を見てみると、二次元の(adaptiveな)ドロネー分割にフォーカスしてしまっており、（3次元空間に埋め込まれた2-manifoldとしての）surface meshについては、記述はあるものの、具体的な説明がなく、記述通りの実装というのは困難だった。
+適当に解釈して実装。論文自体は（明示的な表記はないものの）結局は系全体の極小状態をsteepest descentを使って反復計算するような実装だったので、minimizationの部分はGSLを使うことに。
+一方、vertex間の力については、論文では反発力だけを使っていたが、実装してみるとそれではmeshがぐちゃぐちゃになる。逆に、引力のみ生じさせて、平行距離をやや平均edge長より短めにして、isolevelへのquadratic拘束をかけて走らせると、まあまあmeshのqualityはMCのより改善した。論文と類似の方法で、isolevelへの拘束をやめて、Newton法でprojectionするようにしても、結局は引力を生じさせてrefineしないとうまくいかない。（二次元で境界部分が少ない場合は論文通りでもうまくいくのかもしれないが、surfaceの場合はすべての点が境界領域にあるので、うまくいかないのだろう。）
+
+以上の方法で、isotropicなmeshはほぼうまくいくことが分かった。さらに、CGALのremeshingを使ってvertexを増やしたうえで、さらにparticle refineをやると、大体きれいなmeshができることが分かった。（ただし、スピードに難点がある）
+
+### Meshingをadaptiveにする
+やはりadaptiveにしてtriangle数を減らして、軽くしたいので、adaptiveにする方法を検討。
+
+Adaptiveにする指標としては、curvatureに依存させるのが良さそう（Persson [2005]にもそのような記述はあるが、具体的な実装は未記述）。Curvatureの計算については、de Araujo[2015]に簡単な記述と、Schreiner and Scheidegger[2006]に詳しい記述があったので、それに従って、Hessian計算と対角化、kappa_max計算を実装した。
+
+色付け表示をさせて、一応変にはなってないのを目視で確認するレベルのデバッグは行った。（なので本当に正しい曲率が計算できているかは未検証。。。）
+
+curvatureからedge長に対応させる方法はいろいろ考えられてどうするのが良いのかは試行錯誤が必要で難しい。
+いまのところは、適当な例でcurvatureの分布を計算、最頻値（だいたいgrid unitにて３くらいになる）を１となるようにスケールして正規化、それを平均edge長に掛けることで、adaptive edge長l0を計算。
+このl0に対してminimizationを行ったところ、一応表面の曲がり方に応じてmeshはやや細かくなるが、期待するほどには至らなかった。
+
+Isolevelへの拘束が強いため、vertexがedge拘束を満たす方向へあまり自由に動けないのが原因なのかもしれない（これは単に想像で、実際そうかは用件等）
+
+さらに、isotropic状態から、refineのみを使ってadaptiveにするのではなく、remeshの段階で、長いedgeは分割（短いedgeは統合）するようにして、最終的な期待veretx密度にあらかじめ近づけておいたほうがよいのではないか。（そのためにはCGALのremeshの方法を自前で再現する必要がある）
 
