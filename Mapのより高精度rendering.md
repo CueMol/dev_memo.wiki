@@ -77,6 +77,10 @@ Meshのrefineとしては、まずはParticle systemを使うのが簡単そう�
 
 以上の方法で、isotropicなmeshはほぼうまくいくことが分かった。さらに、CGALのremeshingを使ってvertexを増やしたうえで、さらにparticle refineをやると、大体きれいなmeshができることが分かった。（ただし、スピードに難点がある）
 
+Minimizationについては，CGよりもSDの方が結局は収束が早い．また，GSLを使わない自前SDの方が速い・ロバストのように見える（計測はしていない）
+
+WindowsでのGSLは，CMake対応化版を使った．https://github.com/ampl/gsl
+
 ### Meshingをadaptiveにする
 やはりadaptiveにしてtriangle数を減らして、軽くしたいので、adaptiveにする方法を検討。
 
@@ -88,7 +92,8 @@ curvatureからedge長に対応させる方法はいろいろ考えられてど�
 いまのところは、適当な例でcurvatureの分布を計算、最頻値（だいたいgrid unitにて３くらいになる）を１となるようにスケールして正規化、それを平均edge長に掛けることで、adaptive edge長l0を計算。
 このl0に対してminimizationを行ったところ、一応表面の曲がり方に応じてmeshはやや細かくなるが、期待するほどには至らなかった。
 
-Isolevelへの拘束が強いため、vertexがedge拘束を満たす方向へあまり自由に動けないのが原因なのかもしれない（これは単に想像で、実際そうかは用件等）
+Isolevelへの拘束が強いため、vertexがedge拘束を満たす方向へあまり自由に動けないのが原因なのかもしれない．
+→検証としては，map高速を極端に弱めた場合のedge長の分布を見る．実際やってみると，vertex位置がisosurfaceからdeviateしてしまうものの，edgeの長さは局率に応じたものへと変化しているように取れた．
 
 さらに、isotropic状態から、refineのみを使ってadaptiveにするのではなく、remeshの段階で、長いedgeは分割（短いedgeは統合）するようにして、最終的な期待veretx密度にあらかじめ近づけておいたほうがよいのではないか。（そのためにはCGALのremeshの方法を自前で再現する必要がある）
 
