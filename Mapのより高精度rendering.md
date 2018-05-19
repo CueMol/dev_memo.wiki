@@ -77,9 +77,11 @@ Meshのrefineとしては、まずはParticle systemを使うのが簡単そう�
 
 以上の方法で、isotropicなmeshはほぼうまくいくことが分かった。さらに、CGALのIncrementalRemesherを使ってvertexを増やしたうえで、さらにparticle refineをやると、大体きれいなmeshができることが分かった。これは、以下の繰り返しで行っている。（ただし、スピードに難点がある）
 1. split edges (指定より長いedgeを検出して、Euler操作により分割)
-2. collapse edges (指定より長いedgeを検出して、Euler操作によりvertexに変換(collapse)。ただしcollapse時に可能かどうか判定するなどそれ以外のこともやっているが未解読)
-3. flip edges (頂点のvalenceが６になるようにEuler操作によりedgeをflip)
-4. Laplacian smoothing (たぶん近隣vertexの重心にvertexを移動することでsmoothingしているのだろう。未解読）
+1. collapse edges (指定より長いedgeを検出して、Euler操作によりvertexに変換(collapse)。ただしcollapse時に可能かどうか判定するなどそれ以外のこともやっているが未解読)
+1. flip edges (頂点のvalenceが６になるようにEuler操作によりedgeをflip)
+1. Laplacian smoothing (たぶん近隣vertexの重心にvertexを移動することでsmoothingしているのだろう。未解読）
+
+オリジナルの実装は、上記以外にさらにsmoothingしたvertexをもとのsurfaceにprojectionする操作が入るが、今回はisolevelへの拘束等が入っているので削除した。
 
 
 Minimizationについては，CGよりもSDの方が結局は収束が早い．また，GSLを使わない自前SDの方が速い・ロバストのように見える（計測はしていない）
@@ -94,8 +96,9 @@ Adaptiveにする指標としては、curvatureに依存させるのが良さそ
 色付け表示をさせて、一応変にはなってないのを目視で確認するレベルのデバッグは行った。（なので本当に正しい曲率が計算できているかは未検証。。。）
 
 curvatureからedge長に対応させる方法はいろいろ考えられてどうするのが良いのかは試行錯誤が必要で難しい。
-いまのところは、適当な例でcurvatureの分布を計算、最頻値（だいたいgrid unitにて３くらいになる）を１となるようにスケールして正規化、それを平均edge長に掛けることで、adaptive edge長l0を計算。
-このl0に対してminimizationを行ったところ、一応表面の曲がり方に応じてmeshはやや細かくなるが、期待するほどには至らなかった。
+いまのところは、maximum curvature cを以下の式でideal edge lengthに変換して、その値を目的値とすることにしている。
+> IEL = clamp(scl/c, lmin, lmax)
+
 
 Isolevelへの拘束が強いため、vertexがedge拘束を満たす方向へあまり自由に動けないのが原因なのかもしれない．
 →検証としては，map高速を極端に弱めた場合のedge長の分布を見る．実際やってみると，vertex位置がisosurfaceからdeviateしてしまうものの，edgeの長さは局率に応じたものへと変化しているように取れた．
