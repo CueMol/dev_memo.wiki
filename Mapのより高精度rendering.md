@@ -75,7 +75,12 @@ Meshのrefineとしては、まずはParticle systemを使うのが簡単そう�
 適当に解釈して実装。論文自体は（明示的な表記はないものの）結局は系全体の極小状態をsteepest descentを使って反復計算するような実装だったので、minimizationの部分はGSLを使うことに。
 一方、vertex間の力については、論文では反発力だけを使っていたが、実装してみるとそれではmeshがぐちゃぐちゃになる。逆に、引力のみ生じさせて、平行距離をやや平均edge長より短めにして、isolevelへのquadratic拘束をかけて走らせると、まあまあmeshのqualityはMCのより改善した。論文と類似の方法で、isolevelへの拘束をやめて、Newton法でprojectionするようにしても、結局は引力を生じさせてrefineしないとうまくいかない。（二次元で境界部分が少ない場合は論文通りでもうまくいくのかもしれないが、surfaceの場合はすべての点が境界領域にあるので、うまくいかないのだろう。）
 
-以上の方法で、isotropicなmeshはほぼうまくいくことが分かった。さらに、CGALのremeshingを使ってvertexを増やしたうえで、さらにparticle refineをやると、大体きれいなmeshができることが分かった。（ただし、スピードに難点がある）
+以上の方法で、isotropicなmeshはほぼうまくいくことが分かった。さらに、CGALのIncrementalRemesherを使ってvertexを増やしたうえで、さらにparticle refineをやると、大体きれいなmeshができることが分かった。これは、以下の繰り返しで行っている。（ただし、スピードに難点がある）
+1. split edges (指定より長いedgeを検出して、Euler操作により分割)
+2. collapse edges (指定より長いedgeを検出して、Euler操作によりvertexに変換(collapse)。ただしcollapse時に可能かどうか判定するなどそれ以外のこともやっているが未解読)
+3. flip edges (頂点のvalenceが６になるようにEuler操作によりedgeをflip)
+4. Laplacian smoothing (たぶん近隣vertexの重心にvertexを移動することでsmoothingしているのだろう。未解読）
+
 
 Minimizationについては，CGよりもSDの方が結局は収束が早い．また，GSLを使わない自前SDの方が速い・ロバストのように見える（計測はしていない）
 
